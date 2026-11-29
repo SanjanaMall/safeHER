@@ -24,10 +24,12 @@
     ]
   },
   "include": [
-    "next-env.d.ts",
-    ".next/types/**/*.ts",
     "**/*.ts",
-    "**/*.tsx"
+    "**/*.tsx",
+    ".next-local/types/**/*.ts",
+    ".next/types/**/*.ts",
+    "next-env.d.ts",
+    "..\\..\\..\\..\\..\\AppData\\Local\\Temp\\safeher-web-next/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"
