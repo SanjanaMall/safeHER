@@ -9,7 +9,11 @@
                     "db:migrate":  "prisma migrate dev",
                     "db:studio":  "prisma studio",
                     "db:generate":  "prisma generate",
-                    "test:sms":  "tsx src/scripts/test-sms.ts"
+                    "test:sms":  "tsx src/scripts/test-sms.ts",
+                    "sms:make":  "tsx src/scripts/sms-tool.ts make",
+                    "sms:send":  "tsx src/scripts/sms-tool.ts send",
+                    "sms:url":  "tsx src/scripts/sms-tool.ts url",
+                    "sms:status":  "tsx src/scripts/sms-tool.ts status"
                 },
     "dependencies":  {
                          "@prisma/client":  "6",

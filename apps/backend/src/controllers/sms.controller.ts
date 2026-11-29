@@ -12,11 +12,12 @@ function pick(...vals: unknown[]): string {
   return "";
 }
 
-// Accepts Twilio-style (Body/From) and common SMS-gateway-app shapes.
-// Adjust once you see what your real gateway app sends.
-function extractMessage(b: any): { from: string; body: string } {
+// Accepts Twilio-style (Body/From) and the SMS Gateway for Android shape
+// ({ event: "sms:received", payload: { message, phoneNumber } }).
+function extractMessage(b: any): { event: string; from: string; body: string } {
   const p = b?.payload ?? {};
   return {
+    event: pick(b?.event),
     from: pick(b?.From, b?.from, b?.phoneNumber, p.phoneNumber, p.from, p.sender),
     body: pick(b?.Body, b?.message, b?.text, p.message, p.text, p.body)
   };
@@ -24,14 +25,20 @@ function extractMessage(b: any): { from: string; body: string } {
 
 export async function inboundSms(req: Request, res: Response): Promise<void> {
   const receivedAt = new Date();
-  const { from, body } = extractMessage(req.body ?? {});
+  const { event, from, body } = extractMessage(req.body ?? {});
   const done = (): void => {
     res.status(200).json({ received: true });
   };
 
+  // Ignore gateway events that are not incoming SMS (pings, sent/delivered receipts).
+  if (event && event !== "sms:received") return done();
+
+  // Privacy: a gateway SIM receives everyone's SMS. Only keep text that looks like an SOS message.
+  const storedBody = body.startsWith("SH1|") ? body.slice(0, 500) : "[non-SOS message, not stored]";
+
   const log = (result: SmsInboundResult, extra: { userId?: string; alertId?: string } = {}) =>
     prisma.smsInbound.create({
-      data: { fromNumber: from || "unknown", rawBody: body.slice(0, 500), receivedAt, result, ...extra }
+      data: { fromNumber: from || "unknown", rawBody: storedBody, receivedAt, result, ...extra }
     });
 
   const msg = decode(body);

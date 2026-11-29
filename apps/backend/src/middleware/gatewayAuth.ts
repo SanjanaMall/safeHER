@@ -8,8 +8,11 @@ export function gatewayAuth(req: Request, res: Response, next: NextFunction): vo
     res.status(503).json({ error: "gateway not configured" });
     return;
   }
+  const queryToken = typeof req.query.token === "string" ? req.query.token : "";
   const provided =
-    req.get("x-gateway-token") || (req.get("authorization") || "").replace(/^Bearer\s+/i, "");
+    req.get("x-gateway-token") ||
+    (req.get("authorization") || "").replace(/^Bearer\s+/i, "") ||
+    queryToken;
   const a = Buffer.from(provided);
   const b = Buffer.from(expected);
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
