@@ -59,6 +59,13 @@ export function resolveBackendBaseUrl(preferDirectForStream = false): string {
   return cachedWorkingBaseUrl ?? CONFIGURED_API_URL;
 }
 
+/** Adds the login token to a URL (EventSource cannot send headers). */
+export function withAuthToken(url: string): string {
+  const token = getAuth()?.token;
+  if (!token) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}`;
+}
+
 export async function requestBackendApi(
   path: string,
   init: RequestInit = {},
@@ -72,8 +79,14 @@ export async function requestBackendApi(
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
+      const headers = new Headers(init.headers);
+      if (!headers.has("Authorization")) {
+        const sessionToken = getAuth()?.token;
+        if (sessionToken) headers.set("Authorization", `Bearer ${sessionToken}`);
+      }
       const res = await fetch(`${base}${normalizedPath}`, {
         ...init,
+        headers,
         signal: controller.signal,
       });
       clearTimeout(timer);

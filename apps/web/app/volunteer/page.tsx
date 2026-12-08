@@ -1,5 +1,7 @@
 "use client";
 
+import EnableAlertsButton from "../../components/EnableAlertsButton";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -14,6 +16,7 @@ import {
   requestBackendApi,
   resolveBackendBaseUrl,
   updateVolunteerAvailability,
+  withAuthToken,
 } from "../../lib/auth";
 import { applyTheme, getSavedTheme } from "../../lib/contactsService";
 import {
@@ -120,6 +123,14 @@ export default function VolunteerDashboard() {
             latitude: pos.coords.latitude,
             longitude: pos.coords.longitude,
           });
+          void requestBackendApi("/api/volunteer/location", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              latitude: pos.coords.latitude,
+              longitude: pos.coords.longitude,
+            }),
+          });
         },
         () => {},
         { enableHighAccuracy: false, timeout: 6000, maximumAge: 60000 }
@@ -128,6 +139,29 @@ export default function VolunteerDashboard() {
 
     setLoading(false);
   }, [router]);
+
+  // Keep the server's copy of this volunteer's position fresh so nearby alerts can reach them
+  useEffect(() => {
+    if (!volunteerUser || !isAvailable) return;
+    if (typeof navigator === "undefined" || !("geolocation" in navigator)) return;
+    const send = () =>
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          void requestBackendApi("/api/volunteer/location", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              latitude: pos.coords.latitude,
+              longitude: pos.coords.longitude,
+            }),
+          });
+        },
+        () => {},
+        { enableHighAccuracy: false, timeout: 6000, maximumAge: 60000 }
+      );
+    const id = window.setInterval(send, 60000);
+    return () => window.clearInterval(id);
+  }, [volunteerUser, isAvailable]);
 
   // Live SSE stream, BroadcastChannel, and periodic sync for nearby active SOS alerts
   useEffect(() => {
@@ -149,7 +183,9 @@ export default function VolunteerDashboard() {
               volunteerCoords.latitude
             )}&lng=${encodeURIComponent(volunteerCoords.longitude)}`
           : "";
-        eventSource = new EventSource(`${streamBase}/api/sos/nearby/stream${query}`);
+        eventSource = new EventSource(
+          withAuthToken(`${streamBase}/api/sos/nearby/stream${query}`)
+        );
         eventSource.onmessage = (event) => {
           if (cancelled) return;
           try {
@@ -338,6 +374,8 @@ export default function VolunteerDashboard() {
             <span className="profile-btn-name">{firstName}</span>
             <span className="profile-btn-gear">⚙️</span>
           </button>
+
+          <EnableAlertsButton />
 
           <button className="logout" onClick={handleLogout}>
             Logout
