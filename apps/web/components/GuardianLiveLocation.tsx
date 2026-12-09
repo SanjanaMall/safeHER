@@ -7,6 +7,7 @@ import {
   LinkedProtectedUser,
   requestBackendApi,
   resolveBackendBaseUrl,
+  withAuthToken,
 } from "../lib/auth";
 import {
   LiveLocationUpdate,
@@ -53,6 +54,46 @@ export default function GuardianLiveLocation({
     "idle" | "sent" | "accepted" | "declined"
   >("idle");
   const [showHistory, setShowHistory] = useState(false);
+  const [activeAlert, setActiveAlert] = useState<{
+    alertId: string;
+    acknowledgedBy: string | null;
+    acknowledgedAt: string | null;
+  } | null>(null);
+  const [acking, setAcking] = useState(false);
+
+  const refreshActiveAlert = useCallback(async () => {
+    if (!targetUserId) {
+      setActiveAlert(null);
+      return;
+    }
+    const res = await requestBackendApi(`/api/sos/active/${encodeURIComponent(targetUserId)}`);
+    const alert = res.data?.alert;
+    setActiveAlert(
+      res.ok && res.data?.hasActiveSos && alert?.alertId
+        ? {
+            alertId: alert.alertId,
+            acknowledgedBy: alert.acknowledgedBy ?? null,
+            acknowledgedAt: alert.acknowledgedAt ? String(alert.acknowledgedAt) : null,
+          }
+        : null
+    );
+  }, [targetUserId]);
+
+  useEffect(() => {
+    void refreshActiveAlert();
+  }, [refreshActiveAlert, location?.isEmergency]);
+
+  async function handleAck() {
+    if (!activeAlert) return;
+    setAcking(true);
+    const res = await requestBackendApi("/api/sos/ack", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ alertId: activeAlert.alertId }),
+    });
+    setAcking(false);
+    if (res.ok) await refreshActiveAlert();
+  }
 
   const onWardStatusChangeRef = useRef(onWardStatusChange);
   useEffect(() => {
@@ -174,7 +215,7 @@ export default function GuardianLiveLocation({
       try {
         const streamBase = resolveBackendBaseUrl(true);
         eventSource = new EventSource(
-          `${streamBase}/api/location/stream/${encodeURIComponent(targetUserId)}`
+          withAuthToken(`${streamBase}/api/location/stream/${encodeURIComponent(targetUserId)}`)
         );
         eventSource.onmessage = (event) => {
           if (cancelled) return;
@@ -182,7 +223,11 @@ export default function GuardianLiveLocation({
             const parsed = JSON.parse(event.data);
             if (parsed?.type === "SOS_TRIGGERED") {
               refreshLocation();
+              void refreshActiveAlert();
+            } else if (parsed?.type === "SOS_ACKED") {
+              void refreshActiveAlert();
             } else if (parsed?.type === "SOS_ENDED") {
+              setActiveAlert(null);
               setLocation((prev) =>
                 prev ? { ...prev, isEmergency: false } : prev
               );
@@ -304,6 +349,22 @@ export default function GuardianLiveLocation({
               : "Just now"}
             . SOS route breadcrumbs are being archived for 30 days.
           </p>
+          {activeAlert &&
+            (activeAlert.acknowledgedAt ? (
+              <p style={{ fontWeight: 600 }}>
+                Acknowledged
+                {activeAlert.acknowledgedBy ? ` by ${activeAlert.acknowledgedBy}` : ""}.
+              </p>
+            ) : (
+              <button
+                type="button"
+                className="primary-button alert-action"
+                onClick={handleAck}
+                disabled={acking}
+              >
+                {acking ? "Sending..." : "✅ I have seen this - Acknowledge"}
+              </button>
+            ))}
           <div className="emergency-quick-actions">
             <a href={callUserUrl} className="primary-button alert-action">
               📞 Call {targetUserName.split(" ")[0]} Immediately

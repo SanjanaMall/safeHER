@@ -1,5 +1,7 @@
 "use client";
 
+import EnableAlertsButton from "../../components/EnableAlertsButton";
+
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -178,6 +180,8 @@ export default function GuardianDashboard() {
             <span className="profile-btn-name">{guardianFirstName}</span>
             <span className="profile-btn-gear">⚙️</span>
           </button>
+
+          <EnableAlertsButton />
 
           <button className="logout" onClick={handleLogout}>
             Logout

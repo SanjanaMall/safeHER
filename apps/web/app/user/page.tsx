@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import ToolCard from "../../components/ToolCard";
 import UserLiveLocation from "../../components/UserLiveLocation";
+import SosDeliveryStatus from "../../components/SosDeliveryStatus";
 import GuardianModal from "../../components/GuardianModal";
 import ProfileSettingsModal from "../../components/ProfileSettingsModal";
 import {
@@ -166,6 +167,8 @@ export default function UserDashboard() {
           latitude: loc?.latitude,
           longitude: loc?.longitude,
           address: loc?.address,
+          clientAlertId: `web-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+          triggeredAtClient: new Date().toISOString(),
         }),
       });
     } catch {
@@ -410,6 +413,8 @@ export default function UserDashboard() {
             }}
           />
         </div>
+
+        <SosDeliveryStatus active={isSosActive} userId={currentUser.id} />
 
         <UserLiveLocation
           userId={currentUser.id}
