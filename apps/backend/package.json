@@ -1,25 +1,31 @@
 {
-  "name": "backend",
-  "version": "1.0.0",
-  "private": true,
-  "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "start": "tsx src/server.ts",
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "@safeher/config": "workspace:*",
-    "@safeher/types": "workspace:*",
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.7",
-    "express": "^4.21.2",
-    "mongoose": "^9.13.0"
-  },
-  "devDependencies": {
-    "@types/cors": "^2.8.17",
-    "@types/express": "^5.0.1",
-    "@types/node": "^22.10.5",
-    "tsx": "^4.19.2",
-    "typescript": "^5.7.2"
-  }
+    "name":  "backend",
+    "version":  "1.0.0",
+    "private":  true,
+    "scripts":  {
+                    "dev":  "tsx watch src/server.ts",
+                    "start":  "tsx src/server.ts",
+                    "typecheck":  "tsc --noEmit",
+                    "test:flow":  "tsx src/scripts/test-flow.ts",
+                    "gen:vapid":  "tsx src/scripts/gen-vapid.ts",
+                    "sms:make":  "tsx src/scripts/make-sms.ts"
+                },
+    "dependencies":  {
+                         "@safeher/config":  "workspace:*",
+                         "@safeher/sms-protocol":  "workspace:*",
+                         "@safeher/types":  "workspace:*",
+                         "cors":  "^2.8.5",
+                         "dotenv":  "^16.4.7",
+                         "express":  "^5.2.1",
+                         "mongoose":  "^9.13.0",
+                         "web-push":  "^3.6.7"
+                     },
+    "devDependencies":  {
+                            "@types/cors":  "^2.8.17",
+                            "@types/express":  "^5.0.1",
+                            "@types/node":  "^22.10.5",
+                            "@types/web-push":  "^3.6.4",
+                            "tsx":  "^4.19.2",
+                            "typescript":  "^5.7.2"
+                        }
 }
