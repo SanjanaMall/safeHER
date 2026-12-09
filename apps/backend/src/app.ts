@@ -5,16 +5,9 @@ import healthRoutes from "./routes/health.routes";
 import locationRoutes from "./routes/location.routes";
 import authRoutes from "./routes/auth.routes";
 import sosRoutes from "./routes/sos.routes";
-import pushRoutes from "./routes/push.routes";
-import smsApiRoutes from "./routes/smsApi.routes";
-import smsWebhookRoutes from "./routes/smsWebhook.routes";
-import volunteerRoutes from "./routes/volunteer.routes";
-import metricsRoutes from "./routes/metrics.routes";
+import mediaRoutes from "./routes/media.routes";
 
 const app = express();
-
-// Needed behind a tunnel / proxy so req.ip is the real client
-app.set("trust proxy", 1);
 
 app.use(
   cors({
@@ -22,8 +15,7 @@ app.use(
   })
 );
 
-app.use(express.json({ limit: "100kb" }));
-app.use(express.urlencoded({ extended: false, limit: "100kb" }));
+app.use(express.json());
 
 app.get("/", (_req, res) => {
   res.json({
@@ -36,11 +28,7 @@ app.use("/api/health", healthRoutes);
 app.use("/api/location", locationRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/sos", sosRoutes);
-app.use("/api/push", pushRoutes);
-app.use("/api/sms", smsApiRoutes);
-app.use("/api/volunteer", volunteerRoutes);
-app.use("/api/metrics", metricsRoutes);
-app.use("/webhooks", smsWebhookRoutes);
+app.use("/api/media", mediaRoutes);
 
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
   console.error("Unhandled API error:", err);

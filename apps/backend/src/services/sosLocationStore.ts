@@ -19,12 +19,6 @@ export interface MemorySosAlert {
   helplineDispatched: boolean;
   helplineDispatchedAt?: Date;
   helplineNumber: string;
-  source?: "APP" | "SMS" | "SHAKE";
-  clientAlertId?: string;
-  triggeredAtClient?: Date;
-  serverReceivedAt?: Date;
-  acknowledgedAt?: Date;
-  acknowledgedBy?: string;
   initialLocation?: {
     latitude?: number;
     longitude?: number;
@@ -233,12 +227,6 @@ export async function getAllActiveSosAlerts(): Promise<MemorySosAlert[]> {
             ? new Date(a.helplineDispatchedAt)
             : undefined,
           helplineNumber: a.helplineNumber || "112",
-          source: a.source || "APP",
-          clientAlertId: a.clientAlertId,
-          triggeredAtClient: a.triggeredAtClient ? new Date(a.triggeredAtClient) : undefined,
-          serverReceivedAt: a.serverReceivedAt ? new Date(a.serverReceivedAt) : undefined,
-          acknowledgedAt: a.acknowledgedAt ? new Date(a.acknowledgedAt) : undefined,
-          acknowledgedBy: a.acknowledgedBy,
           initialLocation: a.initialLocation,
         });
       }

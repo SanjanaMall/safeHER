@@ -11,12 +11,6 @@ export interface ISosAlert extends Document {
   helplineDispatched: boolean;
   helplineDispatchedAt?: Date;
   helplineNumber: string;
-  source?: "APP" | "SMS" | "SHAKE";
-  clientAlertId?: string;
-  triggeredAtClient?: Date;
-  serverReceivedAt?: Date;
-  acknowledgedAt?: Date;
-  acknowledgedBy?: string;
   initialLocation?: {
     latitude: number;
     longitude: number;
@@ -43,12 +37,6 @@ const SosAlertSchema = new Schema<ISosAlert>(
     helplineDispatched: { type: Boolean, default: false },
     helplineDispatchedAt: { type: Date },
     helplineNumber: { type: String, default: "112" },
-    source: { type: String, enum: ["APP", "SMS", "SHAKE"], default: "APP" },
-    clientAlertId: { type: String, unique: true, sparse: true },
-    triggeredAtClient: { type: Date },
-    serverReceivedAt: { type: Date },
-    acknowledgedAt: { type: Date },
-    acknowledgedBy: { type: String },
     initialLocation: {
       latitude: Number,
       longitude: Number,
