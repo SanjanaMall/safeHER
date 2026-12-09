@@ -45,3 +45,7 @@ pnpm dev:web
 ### 4. Verify Database Connection
 
 Check `GET http://localhost:4000/api/health` — the `database` field reports whether the backend is connected to MongoDB (`"mode": "mongodb"`) or running in fallback mode (`"mode": "in-memory-fallback"`).
+
+### Local Verification & Testing
+- Verified multi-browser SOS emergency broadcast, live GPS tracking, and volunteer alert workflow across Chrome and Firefox.
+

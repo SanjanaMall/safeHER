@@ -1,11 +1,10 @@
 "use client";
 
-import EnableAlertsButton from "../../components/EnableAlertsButton";
-
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import GuardianLiveLocation from "../../components/GuardianLiveLocation";
+import GuardianSosMedia from "../../components/GuardianSosMedia";
 import GuardianModal from "../../components/GuardianModal";
 import GuardianProfileSettingsModal from "../../components/GuardianProfileSettingsModal";
 import {
@@ -180,8 +179,6 @@ export default function GuardianDashboard() {
             <span className="profile-btn-name">{guardianFirstName}</span>
             <span className="profile-btn-gear">⚙️</span>
           </button>
-
-          <EnableAlertsButton />
 
           <button className="logout" onClick={handleLogout}>
             Logout
@@ -432,6 +429,8 @@ export default function GuardianDashboard() {
             </div>
           </div>
         </div>
+
+        <GuardianSosMedia key={selectedUser?.userId || "none"} targetUser={selectedUser} />
 
         {/* Guardian Actions */}
         <div className="panel" style={{ marginTop: 15 }}>

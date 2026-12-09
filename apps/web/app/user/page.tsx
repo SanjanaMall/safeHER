@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 
 import ToolCard from "../../components/ToolCard";
 import UserLiveLocation from "../../components/UserLiveLocation";
-import SosDeliveryStatus from "../../components/SosDeliveryStatus";
 import GuardianModal from "../../components/GuardianModal";
 import ProfileSettingsModal from "../../components/ProfileSettingsModal";
 import {
@@ -22,6 +21,7 @@ import {
   fetchTrustedContacts,
 } from "../../lib/contactsService";
 import { getStoredLocation } from "../../lib/locationService";
+import { useSosRecorder } from "../../lib/sosMedia";
 
 export default function UserDashboard() {
   const router = useRouter();
@@ -36,6 +36,7 @@ export default function UserDashboard() {
   const [isProfileSettingsOpen, setIsProfileSettingsOpen] = useState(false);
 
   const sosTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const recorder = useSosRecorder(currentUser?.id);
 
   useEffect(() => {
     const auth = getAuth();
@@ -152,6 +153,7 @@ export default function UserDashboard() {
     setSosCountdown(15);
     setIsHelplineDispatched(false);
 
+    void recorder.start("video");
     const user = currentUser || getAuth()?.user;
     const userId = user?.id || "user-1";
     const loc = getStoredLocation(userId);
@@ -167,8 +169,6 @@ export default function UserDashboard() {
           latitude: loc?.latitude,
           longitude: loc?.longitude,
           address: loc?.address,
-          clientAlertId: `web-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
-          triggeredAtClient: new Date().toISOString(),
         }),
       });
     } catch {
@@ -181,6 +181,7 @@ export default function UserDashboard() {
   }
 
   async function handleCancelSos() {
+    recorder.stop();
     setIsSosActive(false);
     if (sosTimerRef.current) {
       clearInterval(sosTimerRef.current);
@@ -369,6 +370,23 @@ export default function UserDashboard() {
           )}
         </section>
 
+        {(recorder.isRecording || recorder.error) && (
+          <div className="protected-card" style={{ marginTop: 12 }}>
+            <div>
+              <strong>
+                {recorder.isRecording
+                  ? `Recording ${recorder.kind} (${recorder.seconds}s)`
+                  : "Recording problem"}
+              </strong>
+              <p>
+                {recorder.isRecording
+                  ? `Uploading so your guardians can watch or listen. ${recorder.uploadedKb} KB sent.`
+                  : recorder.error}
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* Safety Tools Grid */}
         <h2 className="section-title">Safety tools</h2>
 
@@ -386,7 +404,7 @@ export default function UserDashboard() {
             title="Audio"
             description="Record audio"
             onClick={() => {
-              alert("Audio recorder feature is active.");
+              if (recorder.isRecording) { recorder.stop(); } else { recorder.start("audio"); }
             }}
           />
 
@@ -395,7 +413,7 @@ export default function UserDashboard() {
             title="Video"
             description="Record video"
             onClick={() => {
-              alert("Video recording feature is active.");
+              if (recorder.isRecording) { recorder.stop(); } else { recorder.start("video"); }
             }}
           />
 
@@ -413,8 +431,6 @@ export default function UserDashboard() {
             }}
           />
         </div>
-
-        <SosDeliveryStatus active={isSosActive} userId={currentUser.id} />
 
         <UserLiveLocation
           userId={currentUser.id}
